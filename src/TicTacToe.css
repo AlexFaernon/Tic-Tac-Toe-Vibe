@@ -1,0 +1,138 @@
+.tictactoe-root,
+.ttt-root {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+}
+
+.ttt-root {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f7;
+    padding: 24px;
+}
+
+.ttt-card {
+    background: #ffffff;
+    padding: 20px 18px 18px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    width: 340px;
+    max-width: 100%;
+    text-align: center;
+}
+
+.ttt-title {
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ttt-status {
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #111827;
+}
+
+.ttt-status-draw {
+    color: #6b7280;
+}
+
+.ttt-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.ttt-cell {
+    position: relative;
+    width: 100%;
+    padding-top: 100%; /* квадрат */
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: #f9fafb;
+    box-shadow: inset 0 0 0 1px #e5e7eb;
+    font-size: 32px;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+            background 0.15s ease,
+            transform 0.05s ease,
+            box-shadow 0.15s ease;
+}
+
+.ttt-cell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.ttt-cell:hover {
+    background: #eff6ff;
+}
+
+.ttt-cell:active {
+    transform: translateY(1px);
+}
+
+.ttt-cell-filled {
+    cursor: default;
+}
+
+.ttt-cell-filled:hover {
+    background: #f9fafb;
+}
+
+.ttt-cell-win {
+    background: #dbeafe;
+    box-shadow:
+            inset 0 0 0 2px #2563eb,
+            0 0 0 1px rgba(37, 99, 235, 0.35);
+}
+
+/* выравниваем символ по центру, несмотря на padding-top */
+.ttt-cell > * {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ttt-controls {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+}
+
+.ttt-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    transition:
+            transform 0.05s ease,
+            box-shadow 0.12s ease,
+            background 0.12s ease;
+}
+
+.ttt-btn:hover {
+    background: #1d4ed8;
+}
+
+.ttt-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.4);
+}
