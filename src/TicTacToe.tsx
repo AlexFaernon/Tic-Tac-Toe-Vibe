@@ -27,10 +27,15 @@ function calculateWinner(cells: Cell[]): { winner: Player; line: number[] } | nu
 const TicTacToe: React.FC = () => {
     const [cells, setCells] = useState<Cell[]>(Array(9).fill(null));
     const [current, setCurrent] = useState<Player>("X");
-    const [isFinished, setIsFinished] = useState(false);
+    const [winner, setWinner] = useState<Player | null>(null);
     const [winningLine, setWinningLine] = useState<number[] | null>(null);
 
+    const isBoardFull = cells.every((c) => c !== null);
+    const isFinished = winner !== null || isBoardFull;
+    const isDraw = isFinished && winner === null;
+
     const handleCellClick = (index: number) => {
+        // Нельзя ходить, если игра закончена или клетка занята
         if (isFinished || cells[index]) return;
 
         const nextCells = cells.slice();
@@ -39,74 +44,92 @@ const TicTacToe: React.FC = () => {
 
         const result = calculateWinner(nextCells);
         if (result) {
-            setIsFinished(true);
+            setWinner(result.winner);
             setWinningLine(result.line);
-            return;
+        } else {
+            // Победителя нет — переключаем игрока
+            setCurrent((prev) => (prev === "X" ? "O" : "X"));
         }
-
-        if (nextCells.every((c) => c !== null)) {
-            setIsFinished(true);
-            setWinningLine(null);
-            return;
-        }
-
-        setCurrent((prev) => (prev === "X" ? "O" : "X"));
     };
 
     const handleRestart = () => {
-        setCells(Array(9).fill(null));
+        setCells(Array<Cell>(9).fill(null));
         setCurrent("X");
-        setIsFinished(false);
+        setWinner(null);
         setWinningLine(null);
     };
 
     const statusMessage = (() => {
-        const result = calculateWinner(cells);
-        if (result) {
-            return `Победитель: ${result.winner}`;
+        if (winner) {
+            return `Победитель: ${winner}`;
         }
-        if (isFinished) {
+        if (isDraw) {
             return "Ничья";
         }
         return `Ход: ${current}`;
     })();
 
-    const isDraw = isFinished && !calculateWinner(cells);
-
     return (
         <div className="ttt-root">
-            <div className="ttt-card">
-                <h1 className="ttt-title">Крестики — Нолики</h1>
+            <div className="ttt-bg-orb ttt-bg-orb-1" />
+            <div className="ttt-bg-orb ttt-bg-orb-2" />
 
-                <div className={`ttt-status ${isDraw ? "ttt-status-draw" : ""}`}>
+            <div className="ttt-card">
+                <h1 className="ttt-title">
+                    <span className="ttt-title-main">Крестики&nbsp;—&nbsp;Нолики</span>
+                    <span className="ttt-title-sub">mini arcade</span>
+                </h1>
+
+                <div
+                    className={`ttt-status ${
+                        isDraw ? "ttt-status-draw" : winner ? "ttt-status-win" : "ttt-status-turn"
+                    }`}
+                >
                     {statusMessage}
                 </div>
 
-                <div className="ttt-board" role="grid" aria-label="Игровое поле">
+                <div className="ttt-players">
+                    <div className={`ttt-player ${current === "X" && !winner && !isDraw ? "is-active" : ""}`}>
+                        <span className="ttt-player-mark ttt-player-x">X</span>
+                        <span className="ttt-player-label">Игрок 1</span>
+                    </div>
+                    <div className={`ttt-player ${current === "O" && !winner && !isDraw ? "is-active" : ""}`}>
+                        <span className="ttt-player-mark ttt-player-o">O</span>
+                        <span className="ttt-player-label">Игрок 2</span>
+                    </div>
+                </div>
+
+                <div className="ttt-board" role="grid" aria-label="Игровое поле 3 на 3">
                     {cells.map((value, idx) => {
                         const isWinningCell = winningLine?.includes(idx);
+                        const isFilled = Boolean(value);
+
                         return (
                             <button
                                 key={idx}
                                 className={[
                                     "ttt-cell",
-                                    value ? "ttt-cell-filled" : "",
+                                    isFilled ? "ttt-cell-filled" : "",
                                     isWinningCell ? "ttt-cell-win" : "",
+                                    value === "X" ? "ttt-cell-x" : "",
+                                    value === "O" ? "ttt-cell-o" : "",
                                 ]
                                     .filter(Boolean)
                                     .join(" ")}
                                 onClick={() => handleCellClick(idx)}
-                                aria-label={`Клетка ${idx + 1}`}
+                                aria-label={`Клетка ${idx + 1}${value ? `: ${value}` : ""}`}
+                                aria-pressed={isFilled}
+                                disabled={isFinished || isFilled}
                             >
-                                {value}
+                                <span className="ttt-cell-value">{value}</span>
                             </button>
                         );
                     })}
                 </div>
 
-                <div className="ttt-controls">
+                <div className="ttt-footer">
                     <button className="ttt-btn" onClick={handleRestart}>
-                        Начать заново
+                        ↺ Сыграть ещё
                     </button>
                 </div>
             </div>

@@ -1,7 +1,17 @@
-.tictactoe-root,
-.ttt-root {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+/* ===== Базовая раскладка ===== */
+
+:root {
+    --ttt-bg: #050814;
+    --ttt-card-bg: rgba(12, 18, 40, 0.92);
+    --ttt-border-soft: rgba(255, 255, 255, 0.08);
+    --ttt-accent-x: #4dd2ff;
+    --ttt-accent-o: #ff69b4;
+    --ttt-accent-win: #7cffb4;
+    --ttt-text-main: #f4f6ff;
+    --ttt-text-muted: #9ca3c7;
+    --ttt-shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.5);
+    --ttt-radius-xl: 20px;
+    --ttt-transition-fast: 0.16s ease-out;
 }
 
 .ttt-root {
@@ -9,130 +19,294 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f5f5f7;
+    background: radial-gradient(circle at top, #1e293b 0, #020617 55%, #000 100%);
+    color: var(--ttt-text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    position: relative;
+    overflow: hidden;
     padding: 24px;
 }
 
-.ttt-card {
-    background: #ffffff;
-    padding: 20px 18px 18px;
-    border-radius: 14px;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
-    width: 340px;
-    max-width: 100%;
-    text-align: center;
+/* мягкие "пятна" фона */
+.ttt-bg-orb {
+    position: absolute;
+    filter: blur(80px);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
 }
+.ttt-bg-orb-1 {
+    width: 300px;
+    height: 300px;
+    background: #0ea5e9;
+    top: -60px;
+    left: -40px;
+}
+.ttt-bg-orb-2 {
+    width: 260px;
+    height: 260px;
+    background: #e11d48;
+    bottom: -40px;
+    right: -20px;
+}
+
+/* ===== Карточка игры ===== */
+
+.ttt-card {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+    border-radius: var(--ttt-radius-xl);
+    padding: 24px 24px 20px;
+    border: 1px solid var(--ttt-border-soft);
+    box-shadow: var(--ttt-shadow-soft);
+    max-width: 420px;
+    width: 100%;
+    backdrop-filter: blur(20px);
+}
+
+@media (min-width: 480px) {
+    .ttt-card {
+        padding: 28px 28px 22px;
+    }
+}
+
+/* ===== Заголовок ===== */
 
 .ttt-title {
-    margin: 0 0 10px;
-    font-size: 20px;
-    font-weight: 700;
+    margin: 0 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
+
+.ttt-title-main {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.ttt-title-sub {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--ttt-text-muted);
+    letter-spacing: 0.2em;
+}
+
+/* ===== Статус игры ===== */
 
 .ttt-status {
-    margin-bottom: 12px;
-    font-weight: 600;
+    margin-bottom: 14px;
+    padding: 10px 12px;
     font-size: 14px;
-    color: #111827;
+    border-radius: 999px;
+    border: 1px solid var(--ttt-border-soft);
+    background: radial-gradient(circle at top left, rgba(148, 163, 255, 0.12), transparent);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.ttt-status-draw {
-    color: #6b7280;
+.ttt-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
 }
+
+.ttt-status-turn::before {
+    background: #22c55e;
+}
+.ttt-status-win {
+    border-color: rgba(74, 222, 128, 0.5);
+    background: radial-gradient(circle at top left, rgba(74, 222, 128, 0.18), transparent);
+}
+.ttt-status-win::before {
+    background: var(--ttt-accent-win);
+    box-shadow: 0 0 14px rgba(125, 211, 173, 0.9);
+}
+.ttt-status-draw {
+    border-color: rgba(148, 163, 184, 0.7);
+    background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.18), transparent);
+}
+.ttt-status-draw::before {
+    background: #facc15;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
+}
+
+/* ===== Игроки ===== */
+
+.ttt-players {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.ttt-player {
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--ttt-text-muted);
+    font-size: 12px;
+    transition: border var(--ttt-transition-fast), background var(--ttt-transition-fast),
+    color var(--ttt-transition-fast), transform var(--ttt-transition-fast);
+}
+
+.ttt-player-mark {
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.ttt-player-x {
+    color: var(--ttt-accent-x);
+}
+.ttt-player-o {
+    color: var(--ttt-accent-o);
+}
+.ttt-player-label {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 11px;
+}
+
+.ttt-player.is-active {
+    border-color: rgba(148, 163, 255, 0.9);
+    background: radial-gradient(circle at top, rgba(79, 70, 229, 0.4), rgba(15, 23, 42, 0.9));
+    color: var(--ttt-text-main);
+    transform: translateY(-1px);
+}
+
+/* ===== Игровое поле ===== */
 
 .ttt-board {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.6));
 }
+
+/* ===== Клетки ===== */
 
 .ttt-cell {
     position: relative;
-    width: 100%;
-    padding-top: 100%; /* квадрат */
-    border-radius: 10px;
-    border: none;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: radial-gradient(circle at top left, rgba(148, 163, 255, 0.16), rgba(15, 23, 42, 0.9));
     cursor: pointer;
-    background: #f9fafb;
-    box-shadow: inset 0 0 0 1px #e5e7eb;
-    font-size: 32px;
-    font-weight: 700;
-    color: #111827;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition:
-            background 0.15s ease,
-            transform 0.05s ease,
-            box-shadow 0.15s ease;
+    overflow: hidden;
+    padding: 0;
+    transition: transform 0.12s ease-out, border 0.12s ease-out, box-shadow 0.12s ease-out,
+    background 0.12s ease-out;
 }
 
-.ttt-cell::before {
-    content: "";
-    position: absolute;
-    inset: 0;
+.ttt-cell:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 10px 18px rgba(15, 23, 42, 0.8);
+    border-color: rgba(129, 140, 248, 0.7);
 }
 
-.ttt-cell:hover {
-    background: #eff6ff;
+.ttt-cell:active:not(:disabled) {
+    transform: translateY(0) scale(0.99);
+    box-shadow: none;
 }
 
-.ttt-cell:active {
-    transform: translateY(1px);
-}
-
-.ttt-cell-filled {
+.ttt-cell:disabled {
     cursor: default;
 }
 
-.ttt-cell-filled:hover {
-    background: #f9fafb;
+/* символ в ячейке */
+.ttt-cell-value {
+    font-size: 34px;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.85);
 }
 
+/* X и O разного цвета */
+.ttt-cell-x .ttt-cell-value {
+    color: var(--ttt-accent-x);
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+}
+
+.ttt-cell-o .ttt-cell-value {
+    color: var(--ttt-accent-o);
+    text-shadow: 0 0 12px rgba(244, 114, 182, 0.9);
+}
+
+/* когда в клетке уже есть значение */
+.ttt-cell-filled {
+    background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9));
+}
+
+/* победная линия */
 .ttt-cell-win {
-    background: #dbeafe;
-    box-shadow:
-            inset 0 0 0 2px #2563eb,
-            0 0 0 1px rgba(37, 99, 235, 0.35);
+    border-color: var(--ttt-accent-win);
+    box-shadow: 0 0 14px rgba(74, 222, 128, 0.9);
+    animation: ttt-pulse-win 1.2s ease-in-out infinite;
 }
 
-/* выравниваем символ по центру, несмотря на padding-top */
-.ttt-cell > * {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+@keyframes ttt-pulse-win {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.04);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 
-.ttt-controls {
+/* ===== Кнопка рестарта ===== */
+
+.ttt-footer {
+    margin-top: 18px;
     display: flex;
     justify-content: center;
-    margin-top: 2px;
 }
 
 .ttt-btn {
-    padding: 8px 14px;
     border-radius: 999px;
-    border: none;
-    background: #2563eb;
-    color: white;
-    font-weight: 600;
-    font-size: 14px;
+    border: 1px solid rgba(148, 163, 255, 0.7);
+    padding: 8px 18px;
+    background: radial-gradient(circle at top, rgba(129, 140, 248, 0.45), rgba(30, 64, 175, 0.9));
+    color: var(--ttt-text-main);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
-    transition:
-            transform 0.05s ease,
-            box-shadow 0.12s ease,
-            background 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(30, 64, 175, 0.7);
+    transition: transform var(--ttt-transition-fast), box-shadow var(--ttt-transition-fast),
+    background var(--ttt-transition-fast), border var(--ttt-transition-fast);
 }
 
 .ttt-btn:hover {
-    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(30, 64, 175, 0.95);
+    background: radial-gradient(circle at top, rgba(129, 140, 248, 0.8), rgba(30, 64, 175, 1));
 }
 
 .ttt-btn:active {
-    transform: translateY(1px);
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.4);
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.9);
 }
